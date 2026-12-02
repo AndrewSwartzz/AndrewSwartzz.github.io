@@ -60,7 +60,22 @@
     background:linear-gradient(145deg,#e4f7fb,#f7fcfd); border:1px dashed #82ccda;
     display:flex; align-items:center; justify-content:center; text-align:center; padding:1rem;
   }
-  .screen-frame img { width:100%; height:100%; object-fit:contain; border-radius:10px; }
+  .screen-frame img { display:block; width:100%; height:100%; object-fit:contain; border-radius:10px; }
+
+  /* GIS images are landscape evidence, so give them much more room than phone screenshots. */
+  .gis-screen-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:1.25rem; }
+  .gis-screen-card .gis-screen-frame {
+    aspect-ratio: 4 / 3; width:100%; height:auto; max-height:none; min-height:300px;
+    padding:.5rem; background:#eef9fc; display:flex; align-items:center; justify-content:center;
+  }
+  .gis-screen-card .gis-screen-frame img {
+    display:block; width:100%; height:100%; max-height:440px; object-fit:contain;
+  }
+  .gis-screen-card h3 { font-size:1.22rem; }
+  @media(max-width:768px) {
+    .gis-screen-grid { grid-template-columns:1fr; }
+    .gis-screen-card .gis-screen-frame { min-height:240px; }
+  }
   .screen-placeholder { color:#397b8c; font-size:.9rem; }
   .screen-placeholder .plus { display:block; font-size:2.2rem; line-height:1.2; margin-bottom:.5rem; color:#43aabd; }
   .screen-card h3 { margin:.85rem 0 .25rem; }
@@ -100,17 +115,19 @@
         <h1>Potoo</h1>
         <p class="lead mb-2">Discover the world around you.</p>
         <p class="mb-3">
-          A mobile nature companion that connects local wildlife discovery, field-guide learning,
-          and outdoor exploration. Potoo is designed to help people become more curious and
-          confident naturalists — while keeping the experience rooted in the real world.
+          A biodiversity observation app that connects bird discovery, field observations,
+          geospatial data, and automated habitat analysis. Potoo brings a React Native mobile
+          experience together with a Node.js API and a PostgreSQL/PostGIS database.
         </p>
         <div>
           <span class="tech-badge">React Native</span>
           <span class="tech-badge">Expo</span>
           <span class="tech-badge">JavaScript</span>
-          <span class="tech-badge">Apple Maps</span>
-          <span class="tech-badge">iNaturalist API</span>
-          <span class="tech-badge">Nature & Birding</span>
+          <span class="tech-badge">React Native / Expo</span>
+          <span class="tech-badge">Node.js / Express</span>
+          <span class="tech-badge">PostgreSQL / PostGIS</span>
+          <span class="tech-badge">Python / Rasterio</span>
+          <span class="tech-badge">iNaturalist + eBird</span>
         </div>
       </div>
       <div class="col-lg-4 text-center">
@@ -124,9 +141,11 @@
     <a href="#current-build">Current Build</a>
     <a href="#screenshots">App Screens</a>
     <a href="#features">Features</a>
+    <a href="#gis">GIS & Habitat Analysis</a>
+    <a href="#gis-screenshots">GIS Screenshots</a>
     <a href="#design">Design & Research</a>
     <a href="#development">Development Process</a>
-    <a href="#technical">Technical</a>
+    <a href="#technical">Architecture</a>
     <a href="#next-steps">Next Steps</a>
   </nav>
 
@@ -181,86 +200,87 @@
   <section class="section-card" id="current-build">
     <h2>02 · Current Build & Development Status</h2>
     <p>
-      The current project is a runnable React Native application with working navigation,
-      a location-aware bird field guide, and a functioning camera capture flow. Other parts
-      of the experience are at different stages of prototyping. The distinction matters:
-      Potoo is a working mobile prototype, not yet a fully connected observation platform.
+      Potoo is now a connected mobile-and-backend prototype. The mobile app communicates with
+      an Express API hosted on the research server. Observations and photo metadata are stored
+      in PostgreSQL, image files are stored on the server, and new observations trigger an
+      automated Python/Rasterio habitat analysis.
     </p>
     <div class="row">
       <div class="col-md-4 mb-3"><div class="stat-card">
-        <strong><span class="status-chip status-working">Working</span> App runtime</strong>
-        The application launches and runs on a device or simulator.
-      </div></div>
-      <div class="col-md-4 mb-3"><div class="stat-card">
-        <strong><span class="status-chip status-working">Working</span> Navigation</strong>
-        Home screen feature navigation and bottom-tab navigation are implemented.
+        <strong><span class="status-chip status-working">Working</span> Mobile app and navigation</strong>
+        React Native / Expo app with Home, Explore, Camera, Profile, and nested feature screens.
       </div></div>
       <div class="col-md-4 mb-3"><div class="stat-card">
         <strong><span class="status-chip status-working">Working</span> Field Guide</strong>
-        Retrieves nearby bird species using device location and the iNaturalist API.
+        Uses device location and the iNaturalist API to retrieve nearby bird species.
       </div></div>
       <div class="col-md-4 mb-3"><div class="stat-card">
-        <strong><span class="status-chip status-working">Working</span> Camera</strong>
-        Requests camera permission, displays a live camera view, captures an image, and allows retaking it.
+        <strong><span class="status-chip status-working">Working</span> Observation upload</strong>
+        Captures a photo, obtains GPS coordinates, accepts a species database ID and notes, and submits the record to the API.
       </div></div>
       <div class="col-md-4 mb-3"><div class="stat-card">
-        <strong><span class="status-chip status-partial">In progress</span> Explore map</strong>
-        Uses Apple Maps with nature-oriented points of interest; the map experience is still being refined.
+        <strong><span class="status-chip status-working">Working</span> Persistent collection</strong>
+        Retrieves saved observations and server-hosted photos from the database-backed API.
       </div></div>
       <div class="col-md-4 mb-3"><div class="stat-card">
-        <strong><span class="status-chip status-prototype">Prototype</span> Collection & Quests</strong>
-        These screens currently use sample content and are not connected to persistent user data.
+        <strong><span class="status-chip status-working">Working</span> Habitat analysis</strong>
+        Runs a 100-meter land-cover analysis around a submitted observation and stores the results.
+      </div></div>
+      <div class="col-md-4 mb-3"><div class="stat-card">
+        <strong><span class="status-chip status-working">Working</span> Research Stations</strong>
+        Displays curated station locations and related eBird hotspot and research information.
+      </div></div>
+      <div class="col-md-4 mb-3"><div class="stat-card">
+        <strong><span class="status-chip status-partial">In progress</span> Species selection</strong>
+        The upload currently accepts a species ID from the app form; direct selection from the Field Guide is a future integration.
+      </div></div>
+      <div class="col-md-4 mb-3"><div class="stat-card">
+        <strong><span class="status-chip status-prototype">Prototype</span> Quests and profile</strong>
+        These screens demonstrate the planned experience; quest progress and profile values are not yet persisted as user accounts.
       </div></div>
     </div>
-
     <h3 class="mt-3">Implementation snapshot</h3>
     <ul>
-      <li><strong>Application:</strong> React Native with Expo and JavaScript.</li>
-      <li><strong>Navigation:</strong> React Navigation with a native stack and bottom-tab navigator.</li>
-      <li><strong>Location:</strong> Expo Location requests foreground permission and retrieves the device's coordinates.</li>
-      <li><strong>Species data:</strong> iNaturalist's species-count observations endpoint is used to retrieve nearby bird taxa.</li>
-      <li><strong>Mapping:</strong> Apple Maps is the map provider currently used in the Explore screen.</li>
-      <li><strong>Camera:</strong> Expo Camera provides permission handling, live preview, capture, and retake behavior.</li>
-      <li><strong>Data persistence:</strong> No backend or persistent storage is currently connected. Collection and quest examples are prototype data.</li>
+      <li><strong>Mobile:</strong> React Native, Expo, React Navigation, Expo Camera, Expo Location, and react-native-maps.</li>
+      <li><strong>API:</strong> Node.js and Express, served over HTTPS from the research server.</li>
+      <li><strong>Database:</strong> PostgreSQL with PostGIS geometry support.</li>
+      <li><strong>Photos:</strong> image files stored on the server filesystem; PostgreSQL stores each photo's path and metadata.</li>
+      <li><strong>GIS processing:</strong> Python and Rasterio analyze a 100-meter radius around an observation using the 2025 Annual NLCD land-cover raster.</li>
+      <li><strong>External biodiversity data:</strong> iNaturalist provides nearby bird species data; eBird supplies hotspot information used by the research-station data model.</li>
     </ul>
-    <p class="muted-small mb-0">
-      Status reflects the latest development update provided for this portfolio page. Features may
-      evolve as the prototype develops.
-    </p>
+    <div class="note-panel">
+      <strong>Scope clarification:</strong> Observation capture, photo upload, persistent observation retrieval,
+      Research Station data retrieval, and automatic habitat-statistic generation are implemented in the
+      supplied code. Automatic species identification, direct Field Guide-to-camera species selection,
+      user accounts, and persistent quest progress are not represented as completed features.
+    </div>
   </section>
 
-  <!-- SCREENSHOTS -->
+  <!-- APP SCREENSHOTS -->
   <section class="section-card" id="screenshots">
-    <h2>03 · App Screens</h2>
-    <p>
-      Screenshots are loaded directly from the existing Flask <code>static/</code> directory.
-      The filenames below match the assets already in the project.
-    </p>
-
+    <h2>03 · Mobile Application Screenshots</h2>
     <div class="screen-grid">
       {% set screens = [
-        ("Home","home_screen.PNG","The main landing screen and entry point to Potoo's four primary areas."),
-        ("Explore · Apple Maps","map.PNG","The map interface for discovering nearby outdoor points of interest."),
-        ("Field Guide","field_guide.png","Nearby bird species retrieved using location and iNaturalist observation data."),
-        ("Camera","camera.png","The in-app camera experience for capturing a wildlife observation."),
-        ("My Collection","collection.png","The collection interface. Current entries are sample content."),
-        ("Quests","quests.PNG","The challenge and progression concept. Current entries are sample content."),
-        ("Profile","profile.PNG","The user's naturalist profile, discovery summary, and achievement overview. Current profile values are sample content.")
+        ("Home & Search","potoo-home.png","Main dashboard and combined search across saved observations and bird taxa."),
+        ("Explore Map","potoo-map.png","Map showing the user's saved observations and Research Station locations."),
+        ("Field Guide","potoo-field-guide.png","Nearby bird species retrieved from iNaturalist using the device's location."),
+        ("Camera & Upload","potoo-camera.png","Photo capture, GPS acquisition, species ID and notes before upload."),
+        ("My Collection","potoo-collection.png","Saved observation records and photographs retrieved from the backend."),
+        ("Observation Detail","potoo-observation-detail.png","Species, date, coordinates, notes, and habitat-analysis results."),
+        ("Research Station","potoo-research-station.png","Station details, associated eBird hotspots, and research summaries.")
       ] %}
       {% for title, filename, caption in screens %}
       <article class="screen-card">
         <div class="screen-frame">
-          {% if filename %}
           <img src="{{ url_for('static', filename=filename) }}"
                alt="Potoo {{ title }} app screenshot"
-               loading="lazy">
-          {% else %}
-          <div class="screen-placeholder">
+               loading="lazy"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <div class="screen-placeholder" style="display:none;">
             <span class="plus">＋</span>
-            <strong>Screenshot coming soon</strong><br>
-            <span class="muted-small">Add a {{ title }} capture to the static folder.</span>
+            <strong>Add screenshot</strong><br>
+            <span class="muted-small">{{ filename }}</span>
           </div>
-          {% endif %}
         </div>
         <h3>{{ title }}</h3>
         <p class="muted-small mb-0">{{ caption }}</p>
@@ -274,8 +294,8 @@
     <h2>04 · Core Features & User Experience</h2>
     <div class="row">
       <div class="col-md-6 mb-3"><div class="feature-card">
-        <h3>📍 Explore Nearby <span class="status-chip status-partial">In progress</span></h3>
-        <p class="mb-0">An Apple Maps-based view intended to help users find parks, natural areas, and other outdoor points of interest. The current map implementation is present, with the discovery experience still being refined.</p>
+        <h3>📍 Explore Map <span class="status-chip status-working">Working</span></h3>
+        <p class="mb-0">Displays saved observations and curated Research Station locations using map markers. Users can search locations and observations, select a station, and open its detail and research views.</p>
       </div></div>
       <div class="col-md-6 mb-3"><div class="feature-card">
         <h3>📖 Location-Aware Field Guide <span class="status-chip status-working">Working</span></h3>
@@ -283,15 +303,15 @@
       </div></div>
       <div class="col-md-6 mb-3"><div class="feature-card">
         <h3>📷 Observation Camera <span class="status-chip status-working">Working</span></h3>
-        <p class="mb-0">Provides a live camera preview, permission request, photo capture, and retake flow. Capturing an image is implemented; automatic species identification and saving observations are not currently claimed as implemented.</p>
+        <p class="mb-0">Captures a photo, requests GPS permission, obtains coordinates, accepts a species database ID and notes, and uploads the record and image to the backend. Species identification is still a separate future feature.</p>
       </div></div>
       <div class="col-md-6 mb-3"><div class="feature-card">
-        <h3>🗂️ My Collection <span class="status-chip status-prototype">Sample data</span></h3>
-        <p class="mb-0">A scrapbook-like place to represent a user's species discoveries and observation history. The current screen demonstrates the intended interface with sample profile and observation content.</p>
+        <h3>🗂️ My Collection <span class="status-chip status-working">Working</span></h3>
+        <p class="mb-0">Loads saved observation records from the API, including species names, dates, coordinates, notes, and photographs served from the research server. Search and refresh are implemented.</p>
       </div></div>
       <div class="col-md-6 mb-3"><div class="feature-card">
-        <h3>🎯 Quests & Challenges <span class="status-chip status-prototype">Sample data</span></h3>
-        <p class="mb-0">A game-inspired layer for optional outdoor goals and learning challenges. The current screen uses example tasks and progress values rather than a persistent quest system connected to real observations.</p>
+        <h3>🎯 Quests & Challenges <span class="status-chip status-prototype">Prototype</span></h3>
+        <p class="mb-0">A game-inspired layer for optional outdoor learning goals. The current tasks and progress are examples and are not yet connected to persisted observations or user accounts.</p>
       </div></div>
       <div class="col-md-6 mb-3"><div class="feature-card">
         <h3>🧭 Simple Navigation <span class="status-chip status-working">Working</span></h3>
@@ -304,8 +324,8 @@
       a person notices a bird, watches and listens, and remembers useful details. Afterward, they
       can enter what they recall and work through guided clues about appearance, habitat, behavior,
       season, and calls before receiving feedback. The identified species can then become part of
-      My Collection. This is an important part of the product vision, but the guided identification
-      flow and saved observation system are not yet implemented in the current build.
+      My Collection. Saved observations are now implemented through the camera-to-backend workflow;
+      the guided clue-based identification process remains future work.
     </p>
     <div class="note-panel">
       <strong>Design choice:</strong> Potoo is not intended to reward constant phone use. Its
@@ -321,9 +341,91 @@
     </p>
   </section>
 
-  <!-- DESIGN & RESEARCH -->
+  <!-- GIS / HABITAT ANALYSIS -->
+  <section class="section-card" id="gis">
+    <h2>05 · GIS Integration & Automated Habitat Analysis</h2>
+    <p>
+      A key part of Potoo is connecting a point observation to its surrounding landscape.
+      When a user saves an observation, the API stores the observation and photo, then invokes
+      a Python script that uses Rasterio to analyze land cover around the observation's GPS location.
+    </p>
+    <h3>Observation-to-habitat workflow</h3>
+    <div class="row">
+      <div class="col-md-4 mb-3"><div class="feature-card">
+        <h3>1 · Capture</h3>
+        <p class="mb-0">The app collects a species database ID, photo, notes, latitude, and longitude.</p>
+      </div></div>
+      <div class="col-md-4 mb-3"><div class="feature-card">
+        <h3>2 · Store</h3>
+        <p class="mb-0">Express saves the observation and photo metadata in PostgreSQL; the image file is saved on the server.</p>
+      </div></div>
+      <div class="col-md-4 mb-3"><div class="feature-card">
+        <h3>3 · Analyze</h3>
+        <p class="mb-0">The backend runs Python/Rasterio with the observation coordinates and a 100-meter analysis radius.</p>
+      </div></div>
+      <div class="col-md-4 mb-3"><div class="feature-card">
+        <h3>4 · Summarize</h3>
+        <p class="mb-0">The script counts valid raster pixels by land-cover class and calculates each class's percentage.</p>
+      </div></div>
+      <div class="col-md-4 mb-3"><div class="feature-card">
+        <h3>5 · Persist</h3>
+        <p class="mb-0">Class counts, percentage cover, buffer area, and analysis date are saved in the habitat-statistics table.</p>
+      </div></div>
+      <div class="col-md-4 mb-3"><div class="feature-card">
+        <h3>6 · Display</h3>
+        <p class="mb-0">The Observation Detail screen requests the habitat endpoint and displays the returned land-cover composition.</p>
+      </div></div>
+    </div>
+    <h3 class="mt-3">Data and analysis</h3>
+    <ul>
+      <li><strong>Raster source:</strong> 2025 Annual National Land Cover Database (Annual NLCD) land-cover raster.</li>
+      <li><strong>Analysis radius:</strong> 100 meters around the observation coordinates.</li>
+      <li><strong>Processing:</strong> Python with Rasterio; coordinates are supplied by the Node.js API.</li>
+      <li><strong>Output:</strong> valid pixel counts and percentage cover by land-cover class, plus buffer area and analysis date.</li>
+      <li><strong>Database relationship:</strong> each habitat-statistics row is associated with its originating observation and a land-cover class lookup record.</li>
+    </ul>
+    <div class="note-panel">
+      <strong>Reliability decision:</strong> The observation and photo are committed before habitat analysis runs.
+      If the raster analysis fails, the observation remains saved and the API reports the habitat-analysis
+      failure separately. This prevents a GIS-processing problem from discarding the field observation.
+    </div>
+    <p class="muted-small mb-0">
+      The habitat result describes land-cover composition around the observation location. It does not,
+      by itself, establish that a particular land-cover class caused the bird to occur there.
+    </p>
+  </section>
+
+  <!-- GIS SCREENSHOTS -->
+  <section class="section-card" id="gis-screenshots">
+    <h2>06 · GIS & Database Screenshots</h2>
+    <div class="screen-grid gis-screen-grid">
+      {% set gis_screens = [
+        ("Potoo Spatial Database Schema","potoo-gis-schema.png","ER diagram showing observations, species, photos, habitat statistics, land-cover classes, hotspots, and Research Station relationships."),
+        ("Observation Locations in QGIS","potoo-observation-map.png","QGIS map of observation points and relevant geographic layers."),
+        ("100 m Habitat Analysis","potoo-habitat-buffer.png","Example observation buffer and the raster cells included in the land-cover analysis."),
+        ("Land-Cover Results","potoo-landcover-results.png","A QGIS or chart view of land-cover class counts and percentage cover for a sample observation.")
+      ] %}
+      {% for title, filename, caption in gis_screens %}
+      <article class="screen-card gis-screen-card">
+        <div class="screen-frame gis-screen-frame">
+          <img src="{{ url_for('static', filename=filename) }}"
+               alt="{{ title }}"
+               loading="lazy"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <div class="screen-placeholder" style="display:none;">
+            <span class="plus">＋</span>
+            <strong>Add GIS screenshot</strong><br>
+            <span class="muted-small">{{ filename }}</span>
+          </div>
+        </div>
+        <h3>{{ title }}</h3>
+        <p class="muted-small mb-0">{{ caption }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </section>\n\n  <!-- DESIGN & RESEARCH -->
   <section class="section-card" id="design">
-    <h2>05 · Design Direction & Research</h2>
+    <h2>07 · Design Direction & Research</h2>
     <h3>Visual language</h3>
     <p>
       Potoo uses a soft aqua and blue-green palette, nature-inspired imagery, rounded interface
@@ -413,7 +515,7 @@
 
   <!-- DEVELOPMENT PROCESS -->
   <section class="section-card" id="development">
-    <h2>06 · Design Iteration & Development Process</h2>
+    <h2>08 · Design Iteration & Development Process</h2>
     <p>
       Potoo developed through a sequence of wireframing, design review, prototype requirements,
       and revisions. The project documentation records not just the intended screens, but the
@@ -457,77 +559,97 @@
     </div>
     <div class="note-panel mt-3">
       <strong>How this connects to the current build:</strong> the running app now has working navigation,
-      location-aware bird data in the Field Guide, and camera capture. The interactive discovery
-      experience and guided identification workflow remain development priorities; the original
-      sprint requirements document the intended behavior, not proof that every requirement is complete.
+      location-aware bird data, server-backed observation capture, a persistent collection, and an
+      observation-detail habitat view. The guided identification workflow remains a development priority.
     </div>
   </section>
 
-  <!-- TECHNICAL -->
+  <!-- TECHNICAL ARCHITECTURE -->
   <section class="section-card" id="technical">
-    <h2>07 · Technical Implementation</h2>
+    <h2>09 · System Architecture & Backend</h2>
     <p>
-      Potoo is currently built as a mobile application using React Native and Expo. The code is
-      organized around reusable React Native components and screen-level state, with native
-      device capabilities used for location, mapping, and camera access.
+      Potoo uses a client-server architecture. The React Native app sends requests to a Node.js/Express
+      API. The API validates incoming observation data, stores records in PostgreSQL/PostGIS, manages
+      uploaded image files, and coordinates the Python-based habitat analysis.
     </p>
     <div class="row">
       <div class="col-md-6 mb-3"><div class="feature-card">
-        <h3>Mobile application</h3>
+        <h3>Mobile client</h3>
         <ul class="mb-0">
-          <li>React Native</li>
-          <li>Expo</li>
-          <li>JavaScript and React hooks/state</li>
-          <li>React Navigation: native stack and bottom tabs</li>
-          <li>Expo Blur and Linear Gradient for interface styling</li>
+          <li>React Native and Expo</li>
+          <li>React Navigation stack and bottom tabs</li>
+          <li>Expo Camera and Expo Location</li>
+          <li>react-native-maps for map display</li>
+          <li>iNaturalist API for nearby bird species counts and taxon search</li>
         </ul>
       </div></div>
       <div class="col-md-6 mb-3"><div class="feature-card">
-        <h3>Device and data integrations</h3>
+        <h3>Backend and data layer</h3>
         <ul class="mb-0">
-          <li>Expo Location for foreground location permission and coordinates</li>
-          <li>Apple Maps for the Explore map</li>
-          <li>Expo Camera for live preview and photo capture</li>
-          <li>iNaturalist API for nearby bird species counts</li>
+          <li>Node.js and Express API</li>
+          <li>PostgreSQL with PostGIS geometry support</li>
+          <li>Multer for multipart photo uploads</li>
+          <li>Server filesystem for image files</li>
+          <li>Python and Rasterio for raster analysis</li>
+          <li>HTTPS server using configured TLS certificates</li>
         </ul>
       </div></div>
     </div>
-    <h3>How the Field Guide data flow works</h3>
-    <ol>
-      <li>The app requests permission to access the user's foreground location.</li>
-      <li>It retrieves the device's current coordinates and derives a readable area label.</li>
-      <li>It sends a request to the iNaturalist species-counts endpoint, filtered to birds and a local radius.</li>
-      <li>The response is transformed into a list of taxa with local observation counts.</li>
-      <li>The screen sorts and displays the results, and supports searching and refreshing the list.</li>
-    </ol>
-    <div class="note-panel">
-      <strong>Current architecture boundary:</strong> Potoo does not yet have a backend or persistent
-      storage layer. The Field Guide retrieves external observation data, but the Collection and
-      Quests screens currently demonstrate sample content rather than storing a user's records.
+    <h3>Key API endpoints</h3>
+    <div class="table-responsive">
+      <table class="table comparison-table">
+        <thead><tr><th>Endpoint</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>POST /api/observations</code></td><td>Accepts an observation and photo, stores them, and starts habitat analysis.</td></tr>
+          <tr><td><code>GET /api/observations</code></td><td>Returns observations, species names, coordinates, notes, and photo URLs.</td></tr>
+          <tr><td><code>GET /api/observations/:id/habitat</code></td><td>Returns habitat statistics and any available land-cover-change records for one observation.</td></tr>
+          <tr><td><code>GET /api/field-stations</code></td><td>Returns active Research Stations with associated hotspot and eBird summary counts.</td></tr>
+          <tr><td><code>GET /api/field-stations/:slug</code></td><td>Returns station details, learning activities, and associated hotspot descriptions.</td></tr>
+          <tr><td><code>GET /api/field-stations/:slug/research</code></td><td>Returns station-level eBird observation, checklist, hotspot, and species summaries.</td></tr>
+          <tr><td><code>GET /api/hotspots</code></td><td>Returns hotspot records currently stored in the database.</td></tr>
+          <tr><td><code>GET /api/ebird/tompkins/hotspots</code> and <code>/compare</code></td><td>Read-only endpoints to preview current Tompkins County eBird hotspots and compare their IDs with database records.</td></tr>
+        </tbody>
+      </table>
     </div>
-    <h3 class="mt-4">Potential next architecture step</h3>
-    <p class="mb-0">
-      A future data layer could connect captured observations, identified species, collection entries,
-      and quest progress. That would turn the current interface prototypes into a continuous user
-      experience. This is a future development direction, not a claim about the current build.
+    <h3>Photo storage design</h3>
+    <p>
+      Uploaded JPEG, PNG, and WebP files (up to 10 MB) are saved on the server in
+      <code>/home/aswartz/potoo_uploads/</code> with generated UUID filenames. PostgreSQL's
+      <code>potoo.observation_photos</code> table stores the observation relationship, file path,
+      MIME type, and file size. Express serves the files through the <code>/uploads</code> route.
+      The database stores the file reference and metadata, not the image bytes.
     </p>
+    <h3>Spatial database role</h3>
+    <p>
+      Observation coordinates are stored as latitude and longitude and also written to a PostGIS
+      point geometry using SRID 4326. The spatial database supports the relationship between field
+      observations and geographic information. The broader database project also organizes eBird
+      hotspots, curated Research Stations, station-to-hotspot relationships, station activities,
+      and associated eBird observation summaries.
+    </p>
+    <div class="note-panel">
+      <strong>Related research:</strong> The GIS database design is a substantial project in its own right.
+      It can be presented as a separate portfolio case study, with its own schema diagram, QGIS maps,
+      spatial-query examples, and research questions. This Potoo page focuses on how that spatial
+      infrastructure supports the mobile application.
+    </div>
   </section>
 
   <!-- NEXT STEPS -->
   <section class="section-card" id="next-steps">
-    <h2>08 · Development Priorities</h2>
+    <h2>10 · Development Priorities</h2>
     <div class="row">
       <div class="col-md-6 mb-3"><div class="feature-card">
         <h3>Refine Explore</h3>
-        <p class="mb-0">Continue developing the Apple Maps experience, focusing on useful outdoor points of interest and a clear map interaction model.</p>
+        <p class="mb-0">Continue developing the map experience, focusing on useful outdoor points of interest and a clear map interaction model.</p>
       </div></div>
       <div class="col-md-6 mb-3"><div class="feature-card">
-        <h3>Connect observations</h3>
-        <p class="mb-0">Design a data model and storage approach so camera captures and species records can become saved observations.</p>
+        <h3>Improve species selection</h3>
+        <p class="mb-0">Connect the Field Guide and taxon search directly to the observation form so users can select a species rather than manually entering a database ID.</p>
       </div></div>
       <div class="col-md-6 mb-3"><div class="feature-card">
-        <h3>Make the collection real</h3>
-        <p class="mb-0">Replace sample entries with a collection populated by the user's saved observations and identified species.</p>
+        <h3>Expand user-level data</h3>
+        <p class="mb-0">Add user accounts and ownership so observations, collections, and preferences can be associated with individual users.</p>
       </div></div>
       <div class="col-md-6 mb-3"><div class="feature-card">
         <h3>Build connected quests</h3>
@@ -535,8 +657,8 @@
       </div></div>
     </div>
     <p>
-      These priorities follow the current prototype's most important gap: the core screens exist,
-      but they do not yet share a persistent record of what a user has seen and learned.
+      These priorities build on the working observation and habitat pipeline while extending the app's
+      species-selection workflow, user-level persistence, and learning features.
     </p>
     <div class="note-panel">
       <strong>Long-term direction:</strong> Potoo sits at the intersection of mobile development,

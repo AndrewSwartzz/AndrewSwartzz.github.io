@@ -1,0 +1,593 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  :root {
+    --gis-ink: #183f43;
+    --gis-deep: #164f50;
+    --gis-green: #287d68;
+    --gis-teal: #319b91;
+    --gis-mint: #eaf7f2;
+    --gis-line: #cce8dc;
+  }
+
+  .gis-page { background:#edf7f2; color:#294b49; padding:2.5rem 0 4rem; }
+  .gis-page .section-card {
+    background:rgba(255,255,255,.97); border:1px solid var(--gis-line);
+    border-radius:20px; padding:clamp(1.35rem,3vw,2rem); margin-bottom:1.5rem;
+    box-shadow:0 8px 25px rgba(40,115,91,.07);
+  }
+  .gis-hero {
+    background:linear-gradient(135deg,#8ed5bd 0%,#c4ead8 52%,#e5f6e9 100%);
+    color:#214b43; border:1px solid rgba(255,255,255,.9); border-radius:24px;
+    padding:clamp(2rem,5vw,3.5rem); margin-bottom:1.5rem;
+    box-shadow:0 12px 35px rgba(44,139,104,.14);
+  }
+  .gis-hero h1 { color:#164f50; font-size:clamp(2.25rem,5vw,3.8rem); font-weight:800; line-height:1.08; }
+  .gis-page h2 { color:#287d68; font-weight:750; margin-bottom:1rem; }
+  .gis-page h3 { color:#287d68; font-weight:700; font-size:1.15rem; margin-top:.8rem; }
+  .gis-page p,.gis-page li { line-height:1.72; }
+  .gis-page .lead { font-size:1.17rem; }
+  .gis-tag,.gis-status {
+    display:inline-block; padding:.4rem .75rem; margin:.18rem .15rem .18rem 0;
+    border-radius:20px; background:rgba(255,255,255,.8); border:1px solid #b9dfcf;
+    color:#236653; font-size:.84rem; font-weight:650;
+  }
+  .gis-status { font-size:.74rem; padding:.25rem .58rem; letter-spacing:.02em; }
+  .status-live { background:#e4f7ed; border-color:#b8e6ca; color:#246b46; }
+  .status-exploratory { background:#fff5df; border-color:#f0d99c; color:#805b16; }
+  .status-planned { background:#edf4ff; border-color:#cbdcf7; color:#385d91; }
+  .gis-nav { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1.5rem; }
+  .gis-nav a { color:#287d68; background:#fff; border:1px solid #c4e4d5; border-radius:20px;
+    padding:.48rem .85rem; font-size:.87rem; text-decoration:none; }
+  .gis-nav a:hover { background:#dff2e8; }
+  .gis-card { height:100%; padding:1.2rem; border-radius:16px;
+    background:linear-gradient(145deg,#f5fcf8,#e9f6ef); border:1px solid #cde8d9;
+    border-left:5px solid #65b99b; }
+  .gis-card h3 { margin-top:0; }
+  .gis-stat { background:#f3faf6; border:1px solid #d6ebdf; border-radius:15px; padding:1rem; height:100%; }
+  .gis-stat strong { display:block; color:#287d68; font-size:1.05rem; margin-bottom:.25rem; }
+  .gis-note { background:#f1faf5; border-left:4px solid #65b99b; padding:1rem 1.1rem; border-radius:0 12px 12px 0; }
+  .gis-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.1rem; }
+
+  .gis-schema-feature {
+    margin:1.25rem 0 0;
+    padding:1rem;
+    border:1px solid #cde8d9;
+    border-radius:18px;
+    background:linear-gradient(145deg,#f7fcf9,#edf7f1);
+  }
+  .gis-schema-frame {
+    width:100%;
+    min-height:320px;
+    max-height:760px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:auto;
+    padding:1rem;
+    border:1px solid #d7ebe0;
+    border-radius:13px;
+    background:#fff;
+  }
+  .gis-schema-frame img {
+    display:block;
+    width:100%;
+    height:auto;
+    max-height:700px;
+    object-fit:contain;
+  }
+  .gis-schema-feature figcaption {
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    gap:.35rem 1rem;
+    padding:.9rem .25rem .15rem;
+    color:#54736b;
+    line-height:1.6;
+  }
+  .gis-schema-feature figcaption strong { color:#287d68; }
+
+  .gis-shot { background:#f7fcf9; border:1px solid #cde8d9; border-radius:16px; padding:.9rem; }
+  .gis-shot-frame { width:100%; aspect-ratio:4/3; overflow:hidden; border-radius:12px;
+    background:linear-gradient(145deg,#e4f3eb,#f8fcf9); border:1px dashed #8dcbb0;
+    display:flex; align-items:center; justify-content:center; padding:.5rem; }
+  .gis-shot-frame img { width:100%; height:100%; object-fit:contain; border-radius:8px; }
+  .gis-placeholder { color:#397b68; text-align:center; font-size:.9rem; }
+  .gis-placeholder .plus { display:block; font-size:2.1rem; color:#55a987; }
+  .gis-shot h3 { margin:.8rem 0 .25rem; }
+  .gis-shot code { color:#236653; font-size:.78rem; overflow-wrap:anywhere; }
+  .gis-flow { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:.7rem; }
+  .gis-flow-step { background:#f4faf6; border:1px solid #d5eadf; border-radius:13px; padding:1rem; text-align:center; }
+  .gis-flow-step b { display:block; color:#287d68; margin-bottom:.35rem; }
+  .gis-table th { background:#328c72; color:white; vertical-align:middle; }
+  .gis-table td { vertical-align:top; }
+  .gis-table tbody tr:nth-child(even) { background:#f2faf5; }
+  .gis-code { background:#183b37; color:#e5f5eb; border-radius:12px; padding:1rem; overflow-x:auto; font-size:.86rem; }
+  .gis-code code { color:inherit; }
+  .gis-page a { color:#247c68; }
+  @media(max-width:768px) { .gis-hero { text-align:center; } }
+</style>
+
+<div class="gis-page">
+<div class="container">
+
+  <header class="gis-hero">
+    <span class="badge badge-light mb-3">COMP-275 · Relational Database Systems · GIS Research</span>
+    <h1>Building a Spatial Biodiversity Database</h1>
+    <p class="lead mb-2">Connecting biodiversity observations through PostgreSQL, PostGIS, QGIS, and the Potoo application.</p>
+    <p class="mb-3">
+      A study in relational database design and spatial analysis: organizing species, observations,
+      photographs, and geographic features so biodiversity records can be queried, connected,
+      visualized, and analyzed.
+    </p>
+    <div>
+      <span class="gis-tag">PostgreSQL</span>
+      <span class="gis-tag">PostGIS</span>
+      <span class="gis-tag">QGIS</span>
+      <span class="gis-tag">Spatial SQL</span>
+      <span class="gis-tag">Biodiversity Data</span>
+      <span class="gis-tag">Potoo Integration</span>
+    </div>
+  </header>
+
+  <nav class="gis-nav" aria-label="GIS study sections">
+    <a href="#overview">Overview</a>
+    <a href="#questions">Research Questions</a>
+    <a href="#architecture">System Architecture</a>
+    <a href="#schema">Database Design</a>
+    <a href="#postgis">PostGIS Methods</a>
+    <a href="#case-study">Bird & Plant Study</a>
+    <a href="#screenshots">GIS Evidence</a>
+    <a href="#findings">Current Progress</a>
+    <a href="#limitations">Limitations</a>
+    <a href="#next">Next Steps</a>
+  </nav>
+
+  <section class="section-card" id="overview">
+    <h2>01 · Project Overview</h2>
+    <p>
+      Biodiversity observations contain several connected kinds of information: a species,
+      a time, a geographic location, an observer, and sometimes a photograph or field note.
+      If these details are stored separately in spreadsheets or disconnected applications,
+      it becomes difficult to combine records and ask geographic questions across datasets.
+    </p>
+    <p>
+      This project investigates how a relational spatial database can organize those records
+      and support spatial queries. PostgreSQL provides the relational foundation, PostGIS adds
+      geographic data types and spatial functions, and QGIS provides a desktop environment for
+      viewing and exploring the database. Potoo acts as a working application that can collect
+      and retrieve georeferenced observations.
+    </p>
+    <div class="gis-note">
+      <strong>Central idea:</strong> A spatial database turns individual biodiversity observations
+      into structured, connected, and queryable geographic information.
+    </div>
+
+    <h3 class="mt-4">Why this matters</h3>
+    <p>
+      Biodiversity records can come from personal field observations, iNaturalist, eBird,
+      GIS datasets, and research or conservation organizations. These sources may use different
+      identifiers and formats. A carefully designed database can connect records while retaining
+      their source information and geographic context.
+    </p>
+    <div class="row">
+      <div class="col-md-4 mb-3"><div class="gis-stat">
+        <strong>Relational organization</strong>
+        Separate species, observations, and photographs while connecting them with keys.
+      </div></div>
+      <div class="col-md-4 mb-3"><div class="gis-stat">
+        <strong>Spatial reasoning</strong>
+        Ask which features are nearby, intersect, overlap, or fall within a geographic area.
+      </div></div>
+      <div class="col-md-4 mb-3"><div class="gis-stat">
+        <strong>Connected tools</strong>
+        Let an application and desktop GIS work with the same underlying spatial records.
+      </div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="questions">
+    <h2>02 · Research Questions</h2>
+    <div class="gis-note mb-3">
+      <strong>Primary research question</strong><br>
+      How can a relational spatial database integrate biodiversity observations and support
+      geographic analysis through a database-backed application?
+    </div>
+    <h3>Supporting questions</h3>
+    <ol>
+      <li>How can a normalized relational schema organize species, observations, and photographs while reducing redundant data?</li>
+      <li>How can PostGIS spatial queries identify relationships between biodiversity observations and geographic locations?</li>
+      <li>How can a mobile application such as Potoo collect and retrieve georeferenced observations from the database?</li>
+    </ol>
+    <p class="mb-0">
+      The goal is to demonstrate that the system can reliably store biodiversity records,
+      connect them to geographic information, and support meaningful spatial queries. The project
+      does not assume that proximity alone proves an ecological relationship.
+    </p>
+  </section>
+
+  <section class="section-card" id="architecture">
+    <h2>03 · System Architecture</h2>
+    <p>
+      The project connects three main technical environments. Potoo collects and displays
+      observations, PostgreSQL/PostGIS stores and queries the records, and QGIS connects to the
+      database for mapping and spatial exploration.
+    </p>
+    <div class="gis-flow">
+      <div class="gis-flow-step"><b>1 · Field observation</b>Photo, species information, date, notes, GPS coordinates</div>
+      <div class="gis-flow-step"><b>2 · Potoo app</b>React Native client submits an observation</div>
+      <div class="gis-flow-step"><b>3 · Express API</b>Receives data, manages uploads, coordinates database work</div>
+      <div class="gis-flow-step"><b>4 · PostgreSQL</b>Stores relational records and photo metadata</div>
+      <div class="gis-flow-step"><b>5 · PostGIS</b>Stores geometry and enables spatial SQL</div>
+      <div class="gis-flow-step"><b>6 · QGIS</b>Connects to the database to map and analyze records</div>
+    </div>
+
+    <h3 class="mt-4">What each component contributes</h3>
+    <div class="row">
+      <div class="col-md-6 mb-3"><div class="gis-card">
+        <h3>PostgreSQL · Relational foundation</h3>
+        <p class="mb-0">Manages tables, primary and foreign keys, constraints, SQL queries, transactions, and indexes.</p>
+      </div></div>
+      <div class="col-md-6 mb-3"><div class="gis-card">
+        <h3>PostGIS · Spatial capabilities</h3>
+        <p class="mb-0">Adds geometry types, coordinate reference systems, spatial predicates, distance functions, buffers, and overlay operations.</p>
+      </div></div>
+      <div class="col-md-6 mb-3"><div class="gis-card">
+        <h3>QGIS · Mapping and analysis</h3>
+        <p class="mb-0">Connects to PostgreSQL/PostGIS to display observation layers, create buffers, explore spatial joins, and export maps.</p>
+      </div></div>
+      <div class="col-md-6 mb-3"><div class="gis-card">
+        <h3>Potoo · Application layer</h3>
+        <p class="mb-0">Provides a mobile workflow for capturing photos and coordinates, submitting observations, and retrieving saved records.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="schema">
+    <h2>04 · Relational Database Design</h2>
+    <p>
+      The database separates entities that have different roles. Species information is stored
+      independently from individual observation events, and photographs are associated with
+      observations through a foreign key. This avoids repeating taxonomic details in every
+      observation row and makes relationships explicit.
+    </p>
+
+    <h3>Core Potoo tables</h3>
+    <div class="table-responsive">
+      <table class="table gis-table">
+        <thead><tr><th>Table</th><th>Purpose</th><th>Relationship / key idea</th></tr></thead>
+        <tbody>
+          <tr><td><code>potoo.species</code></td><td>Stores common and scientific names, family, taxonomic group, and external taxon identifiers.</td><td>Primary key referenced by observations.</td></tr>
+          <tr><td><code>potoo.observations</code></td><td>Stores species, observed date/time, latitude, longitude, PostGIS geometry, notes, observer/source information.</td><td>Foreign key to species; spatial point geometry.</td></tr>
+          <tr><td><code>potoo.observation_photos</code></td><td>Stores photo file path, MIME type, file size, and upload date.</td><td>Foreign key to the observation; image bytes remain on the server filesystem.</td></tr>
+          <tr><td><code>potoo.land_cover_classes</code></td><td>Lookup table describing land-cover class codes and labels.</td><td>Referenced by habitat-statistic records.</td></tr>
+          <tr><td><code>potoo.observation_habitat_stats</code></td><td>Stores class-level pixel counts and percentage cover for an observation's analysis area.</td><td>Connects an observation to land-cover classes and analysis outputs.</td></tr>
+          <tr><td><code>potoo.hotspots</code></td><td>Stores eBird hotspot metadata and geographic information.</td><td>Hotspot records can be associated with curated Research Stations.</td></tr>
+          <tr><td><code>potoo.field_stations</code></td><td>Stores curated station locations, descriptions, habitat, and conservation information.</td><td>Station entity connected to hotspots and activities.</td></tr>
+          <tr><td><code>potoo.field_station_hotspots</code></td><td>Associates Research Stations with eBird hotspots.</td><td>Join table representing a many-to-many relationship.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Conceptual relationship model</h3>
+    <div class="gis-code"><pre><code>species (1) ───────── (many) observations
+                              │
+                              ├──── (many) observation_photos
+                              │
+                              └──── (many) observation_habitat_stats
+                                              │
+                                              └──── land_cover_classes
+
+field_stations (many) ── field_station_hotspots ── (many) hotspots
+
+field_stations ───────── field_station_activities</code></pre></div>
+    <p class="muted-small mt-2">
+      Conceptual overview based on the project materials; confirm exact column names, constraints,
+      and any additional relationships against the live database schema before using this as a
+      definitive ER diagram.
+    </p>
+
+    <h3>Database design principles demonstrated</h3>
+    <ul>
+      <li><strong>Primary keys:</strong> uniquely identify records in each table.</li>
+      <li><strong>Foreign keys:</strong> connect observations to species and photographs to observations.</li>
+      <li><strong>Normalization:</strong> keep species descriptions in one place rather than repeating them for every observation.</li>
+      <li><strong>Referential integrity:</strong> help prevent records from referring to missing related records.</li>
+      <li><strong>Transactions:</strong> group related database writes so an observation and its photo metadata are handled as one logical unit.</li>
+    </ul>
+  </section>
+
+  <section class="section-card" id="postgis">
+    <h2>05 · PostGIS: Spatial Data and Operations</h2>
+    <p>
+      PostGIS extends relational tables with geographic geometry. The project's observations
+      use point locations, while GIS workflows can also work with lines, polygons, buffers,
+      and raster-derived summaries.
+    </p>
+
+    <h3>Geometry and coordinate reference systems</h3>
+    <div class="row">
+      <div class="col-md-4 mb-3"><div class="gis-card">
+        <h3>POINT</h3><p class="mb-0">A single location, such as a bird or plant observation.</p>
+      </div></div>
+      <div class="col-md-4 mb-3"><div class="gis-card">
+        <h3>LINESTRING</h3><p class="mb-0">An ordered path, such as a trail, road, or stream.</p>
+      </div></div>
+      <div class="col-md-4 mb-3"><div class="gis-card">
+        <h3>POLYGON</h3><p class="mb-0">An enclosed area, such as a park boundary or analysis buffer.</p>
+      </div></div>
+    </div>
+    <p>
+      Observation coordinates are represented geographically using EPSG:4326 (WGS 84).
+      An SRID identifies the coordinate reference system associated with a geometry.
+      Distance and area calculations require care: use a suitable projected coordinate system
+      or a geography-based calculation when the desired units are meters.
+    </p>
+
+    <h3>Spatial functions used in the study</h3>
+    <div class="table-responsive">
+      <table class="table gis-table">
+        <thead><tr><th>Function</th><th>What it does</th><th>Example question</th></tr></thead>
+        <tbody>
+          <tr><td><code>ST_MakePoint()</code></td><td>Creates a point from coordinates.</td><td>Where is this observation?</td></tr>
+          <tr><td><code>ST_SetSRID()</code></td><td>Assigns a spatial reference identifier.</td><td>Which CRS describes these coordinates?</td></tr>
+          <tr><td><code>ST_Transform()</code></td><td>Transforms a geometry into another CRS.</td><td>How do I prepare geometries for a projected analysis?</td></tr>
+          <tr><td><code>ST_DWithin()</code></td><td>Tests whether geometries are within a specified distance.</td><td>Which plant observations are within 100 meters?</td></tr>
+          <tr><td><code>ST_Distance()</code></td><td>Calculates the distance between geometries.</td><td>How far apart are two observations?</td></tr>
+          <tr><td><code>ST_Intersects()</code></td><td>Tests whether geometries share any space.</td><td>Does an observation fall inside a study area?</td></tr>
+          <tr><td><code>ST_Buffer()</code></td><td>Creates an area around a geometry.</td><td>What is the 100-meter neighborhood around a bird record?</td></tr>
+          <tr><td><code>ST_Intersection()</code></td><td>Returns the shared geometry of two inputs.</td><td>Which portion of a line falls inside a polygon?</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Spatial predicates vs. spatial overlays</h3>
+    <div class="row">
+      <div class="col-md-6 mb-3"><div class="gis-card">
+        <h3>Spatial predicate · Test a relationship</h3>
+        <p><code>ST_Intersects(A, B)</code> returns a TRUE/FALSE result indicating whether two geometries share space.</p>
+        <p class="mb-0"><strong>Use:</strong> filter or join existing records based on their geographic relationship.</p>
+      </div></div>
+      <div class="col-md-6 mb-3"><div class="gis-card">
+        <h3>Spatial overlay · Create geometry</h3>
+        <p><code>ST_Intersection(A, B)</code> returns the actual shared geometry.</p>
+        <p class="mb-0"><strong>Use:</strong> create clipped or derived geometries for further analysis.</p>
+      </div></div>
+    </div>
+
+    <h3>Spatial indexing</h3>
+    <p>
+      PostGIS supports GiST spatial indexes. An index helps narrow the candidate geometries
+      before exact spatial calculations are performed. Query plans can be inspected with
+      <code>EXPLAIN ANALYZE</code>. Performance improvements should only be claimed after
+      measuring equivalent queries on a suitable dataset.
+    </p>
+    <div class="gis-code"><pre><code>CREATE INDEX observations_geom_idx
+ON potoo.observations
+USING GIST (geom);
+
+EXPLAIN ANALYZE
+SELECT *
+FROM potoo.observations
+WHERE ST_DWithin(
+  geom::geography,
+  ST_SetSRID(ST_MakePoint(-76.5020, 42.4515), 4326)::geography,
+  1000
+);</code></pre></div>
+    <p class="muted-small mb-0">
+      The SQL is an illustrative example from the study materials. Confirm the live geometry
+      column, index status, and query plan before presenting it as a measured result.
+    </p>
+  </section>
+
+  <section class="section-card" id="case-study">
+    <h2>06 · Exploratory GIS Case Study: Bird Observations and Nearby Plants</h2>
+    <p>
+      A practical exploratory analysis uses Falconidae observations in the Ithaca area and
+      plant observations from iNaturalist. The workflow explores whether plant records occur
+      near recorded falcon locations and compares those neighborhoods with random comparison
+      points.
+    </p>
+    <div class="row">
+      <div class="col-md-6 mb-3"><div class="gis-card">
+        <h3>Study inputs</h3>
+        <ul class="mb-0">
+          <li>Falconidae observations in the Ithaca study area.</li>
+          <li>100-meter buffers around falcon observation points.</li>
+          <li>Plant observations located near those buffers.</li>
+          <li>Random comparison points as an exploratory baseline.</li>
+          <li>Plant taxa observed nearby, including common milkweed (<em>Asclepias syriaca</em>).</li>
+        </ul>
+      </div></div>
+      <div class="col-md-6 mb-3"><div class="gis-card">
+        <h3>Analysis workflow</h3>
+        <ol class="mb-0">
+          <li>Obtain bird and plant observation records.</li>
+          <li>Store coordinates and relevant attributes.</li>
+          <li>Create a 100-meter buffer around each falcon observation.</li>
+          <li>Identify plant observations within the buffers.</li>
+          <li>Summarize nearby plant taxa.</li>
+          <li>Compare with a defined random/background sample.</li>
+        </ol>
+      </div></div>
+    </div>
+    <h3>Questions this analysis can explore</h3>
+    <ul>
+      <li>How many plant observations fall within 100 meters of falcon records?</li>
+      <li>Which plant species are most frequently recorded near those locations?</li>
+      <li>How do the observed counts compare with random locations?</li>
+      <li>Do patterns differ across bird species or study areas?</li>
+    </ul>
+    <div class="gis-note">
+      <strong>Interpretation:</strong> This is an exploratory spatial analysis. A plant observation
+      near a bird observation does not establish that the bird uses, depends on, or prefers that
+      plant. Citizen-science observations are also unevenly distributed: some places receive
+      more visits, and some species are easier to detect or identify.
+    </div>
+  </section>
+
+  <section class="section-card" id="screenshots">
+    <h2>07 · Potoo Spatial Database Schema</h2>
+    <p>
+      The schema below illustrates how Potoo's biodiversity observations connect to species,
+      photographs, habitat-analysis results, land-cover classes, and Research Station data.
+      It provides a view of the relational structure supporting the wider GIS project.
+    </p>
+
+    <figure class="gis-schema-feature">
+      <div class="gis-schema-frame">
+        <img
+          src="{{ url_for('static', filename='potoo-gis-schema.png') }}"
+          alt="Potoo spatial biodiversity database schema showing tables and relationships"
+          loading="lazy"
+        >
+      </div>
+      <figcaption>
+        <strong>Potoo Spatial Database Schema</strong>
+        <span>
+          PostgreSQL and PostGIS data model connecting field observations with biodiversity
+          and geographic information.
+        </span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="section-card" id="findings">
+    <h2>08 · Current Progress & Demonstrated Capabilities</h2>
+    <p>
+      The project combines an implemented application/database workflow with a developing
+      spatial research component. The distinctions below are important when reporting progress.
+    </p>
+    <div class="row">
+      <div class="col-md-6 mb-3"><div class="gis-stat">
+        <strong><span class="gis-status status-live">Implemented</span> Potoo observation pipeline</strong>
+        The mobile app submits an observation with a photo, species ID, notes, and GPS coordinates to the backend.
+      </div></div>
+      <div class="col-md-6 mb-3"><div class="gis-stat">
+        <strong><span class="gis-status status-live">Implemented</span> Relational storage</strong>
+        PostgreSQL stores observation and species records, with photo metadata linked to observations.
+      </div></div>
+      <div class="col-md-6 mb-3"><div class="gis-stat">
+        <strong><span class="gis-status status-live">Implemented</span> Spatial geometry</strong>
+        Observation locations are represented as PostGIS point geometries using geographic coordinates.
+      </div></div>
+      <div class="col-md-6 mb-3"><div class="gis-stat">
+        <strong><span class="gis-status status-live">Implemented</span> Automatic habitat summary</strong>
+        New observations trigger a Python/Rasterio analysis of land-cover classes within a 100-meter radius, with results saved for retrieval.
+      </div></div>
+      <div class="col-md-6 mb-3"><div class="gis-stat">
+        <strong><span class="gis-status status-live">Implemented</span> Research Station data model</strong>
+        Curated Research Stations are associated with eBird hotspots and supporting research information.
+      </div></div>
+      <div class="col-md-6 mb-3"><div class="gis-stat">
+        <strong><span class="gis-status status-exploratory">Exploratory</span> Falcon–plant comparison</strong>
+        The QGIS work has explored falcon buffers, plant observations, and random comparison points; ecological interpretation requires further validation.
+      </div></div>
+    </div>
+    <h3 class="mt-3">Example of the automated habitat workflow</h3>
+    <p>
+      When an observation is submitted, the backend stores the observation and photo metadata,
+      then runs a Python/Rasterio script against the 2025 Annual National Land Cover Database
+      raster. The analysis summarizes valid raster pixels by land-cover class within a 100-meter
+      radius. The results are stored in PostgreSQL and can be retrieved by the app's observation
+      detail endpoint.
+    </p>
+    <p class="mb-0">
+      This is a separate application feature from the exploratory falcon-and-plant analysis:
+      one summarizes raster land cover around an observation; the other compares biodiversity
+      observation records in geographic neighborhoods.
+    </p>
+  </section>
+
+  <section class="section-card" id="limitations">
+    <h2>09 · Limitations & Research Considerations</h2>
+    <ul>
+      <li><strong>Sampling bias:</strong> citizen-science records are not evenly distributed in space or time.</li>
+      <li><strong>Detection bias:</strong> some species are easier to observe and identify than others.</li>
+      <li><strong>Repeated observations:</strong> multiple records may represent repeated visits rather than independent ecological events.</li>
+      <li><strong>Proximity is not causation:</strong> nearby plant and bird records do not demonstrate ecological dependence or preference.</li>
+      <li><strong>Coordinate systems:</strong> spatial calculations require appropriate CRS handling and clear units.</li>
+      <li><strong>Data provenance:</strong> records from different sources should retain source identifiers and attribution.</li>
+      <li><strong>Scale of testing:</strong> small test datasets demonstrate functionality but are not evidence of a large biodiversity sample or measured performance improvement.</li>
+    </ul>
+    <div class="gis-note">
+      <strong>Research framing:</strong> The strongest claim is that the database supports the
+      storage, integration, visualization, and spatial querying of biodiversity observations.
+      Any ecological conclusions require a carefully designed and validated sampling method.
+    </div>
+  </section>
+
+  <section class="section-card" id="next">
+    <h2>10 · Next Steps & Deliverables</h2>
+    <div class="row">
+      <div class="col-md-6 mb-3"><div class="gis-card">
+        <h3>Database validation</h3>
+        <ul class="mb-0">
+          <li>Review the live schema, keys, constraints, and normalization.</li>
+          <li>Confirm geometry types and SRIDs.</li>
+          <li>Document data sources and external identifiers.</li>
+          <li>Produce a verified ER diagram.</li>
+        </ul>
+      </div></div>
+      <div class="col-md-6 mb-3"><div class="gis-card">
+        <h3>Spatial SQL experiments</h3>
+        <ul class="mb-0">
+          <li>Join observations with species information.</li>
+          <li>Query observations within a distance.</li>
+          <li>Perform a bird–plant spatial join.</li>
+          <li>Test spatial predicates and overlay operations.</li>
+          <li>Inspect spatial-index query plans.</li>
+        </ul>
+      </div></div>
+      <div class="col-md-6 mb-3"><div class="gis-card">
+        <h3>QGIS analysis</h3>
+        <ul class="mb-0">
+          <li>Connect QGIS directly to PostgreSQL/PostGIS.</li>
+          <li>Verify coordinate reference systems.</li>
+          <li>Validate buffers and spatial joins.</li>
+          <li>Prepare a polished map of the study area.</li>
+        </ul>
+      </div></div>
+      <div class="col-md-6 mb-3"><div class="gis-card">
+        <h3>Poster and presentation</h3>
+        <ul class="mb-0">
+          <li>Include a verified ER diagram and architecture diagram.</li>
+          <li>Use real screenshots from Potoo, DBeaver, and QGIS.</li>
+          <li>Report actual database counts and query outputs.</li>
+          <li>Clearly label exploratory results and limitations.</li>
+        </ul>
+      </div></div>
+    </div>
+
+    <h3 class="mt-3">Expected project contribution</h3>
+    <p>
+      The final deliverable is a functioning relational spatial database that demonstrates how
+      biodiversity features can be stored, connected, queried, and visualized. Potoo demonstrates
+      how observations enter and leave the database, while QGIS provides a way to inspect the
+      same records geographically and develop spatial analyses.
+    </p>
+    <p class="mb-0">
+      The broader direction is a reusable foundation for biodiversity research and conservation
+      technology, where field observations and spatial datasets can be brought together without
+      losing their relational structure or geographic context.
+    </p>
+
+    <h3 class="mt-4">References & project resources</h3>
+    <ul>
+      <li><a href="https://www.postgresql.org/docs/" target="_blank" rel="noopener noreferrer">PostgreSQL documentation</a></li>
+      <li><a href="https://postgis.net/documentation/" target="_blank" rel="noopener noreferrer">PostGIS documentation</a></li>
+      <li><a href="https://docs.qgis.org/" target="_blank" rel="noopener noreferrer">QGIS documentation</a></li>
+      <li><a href="https://www.inaturalist.org/pages/api+reference" target="_blank" rel="noopener noreferrer">iNaturalist API documentation</a></li>
+      <li><a href="https://ebird.org/api/" target="_blank" rel="noopener noreferrer">eBird API documentation</a></li>
+      <li><a href="https://github.com/AndrewSwartzz/potoo" target="_blank" rel="noopener noreferrer">Potoo source code on GitHub</a></li>
+    </ul>
+    <div class="mt-4">
+      <a href="{{ url_for('projects') }}" class="btn btn-success">← Back to Projects</a>
+      <a href="{{ url_for('potoo') }}" class="btn btn-outline-success ml-2">View Potoo Application →</a>
+    </div>
+  </section>
+
+</div>
+</div>
+{% endblock %}

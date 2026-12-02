@@ -244,6 +244,13 @@ def calculate_accuracy(game_state):
     ) * 100
 
 
+@app.route('/gis-database')
+def gis_database():
+    return render_template(
+        'projects/gis_database_study.html',
+        title='GIS Database Study'
+    )
+
 @app.route('/potoo')
 def potoo():
    return render_template('projects/potoo.html', title='Potoo') 

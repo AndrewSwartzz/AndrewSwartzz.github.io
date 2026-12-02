@@ -214,6 +214,45 @@
 </div>
 
 
+<!-- GIS Biodiversity Database Study -->
+<div class="col-lg-4">
+    <div class="card project-card h-100">
+
+        <img
+            src="{{ url_for('static', filename='potoo-gis-schema.png') }}"
+            class="card-img-top"
+            alt="Potoo spatial biodiversity database schema">
+
+        <div class="card-body d-flex flex-column">
+
+            <h3 class="card-title">GIS Biodiversity Database Study</h3>
+
+            <p class="card-text text-muted">
+                A spatial database research project exploring how biodiversity
+                observations can be organized, connected, and analyzed using
+                PostgreSQL, PostGIS, and QGIS. The study brings together species
+                records, observation locations, eBird hotspots, Research Stations,
+                and habitat data, with connections to the Potoo mobile application.
+            </p>
+
+            <div class="mb-3">
+                <span class="badge bg-primary">PostgreSQL</span>
+                <span class="badge bg-success">PostGIS</span>
+                <span class="badge bg-info text-dark">QGIS</span>
+                <span class="badge bg-warning text-dark">Spatial SQL</span>
+                <span class="badge bg-secondary">Biodiversity Research</span>
+            </div>
+
+            <a href="{{ url_for('gis_database') }}"
+               class="btn btn-primary mt-auto">
+                Explore GIS Database Study →
+            </a>
+
+        </div>
+    </div>
+</div>
+
+
 <!-- Birding Data Explorer -->
 <div class="col-lg-4">
     <div class="card project-card h-100">
